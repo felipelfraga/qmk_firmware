@@ -4,11 +4,12 @@
 #include "keymap_brazilian_abnt2.h"
 
 enum {
-    TD_LBRC_LPRN,   // ANSI: [ / (
-    TD_RBRC_RPRN,   // ANSI: ] / )
-    TD_SCLN_CIRC,   // ANSI: ; / ^ / ç
-    TD_BR_LBRC,     // ABNT2: [ / (
-    TD_BR_RBRC,     // ABNT2: ] / )
+    TD_LBRC_LPRN,     // ANSI: [ / (
+    TD_RBRC_RPRN,     // ANSI: ] / )
+    TD_SCLN_CIRC,     // ANSI: ; / ^ / ç
+    TD_BR_LBRC,       // ABNT2: [ / (
+    TD_BR_RBRC,       // ABNT2: ] / )
+    TD_BR_CCED_CIRC,  // Ç no single tap, ^ no double tap
 };
 
 enum sofle_layers {
@@ -110,7 +111,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  [_ABNT2] = LAYOUT(
   KC_ESC,  KC_1,   KC_2,    KC_3,    KC_4,    KC_5,                      TD(TD_BR_LBRC), TD(TD_BR_RBRC), KC_MINS, KC_EQL,  KC_DEL, KC_BSPC,
   BR_QUOT,  KC_Q,   KC_W,    KC_E,    KC_R,    KC_T,                      KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  BR_ACUT,
-  KC_LSFT,  KC_A,   KC_S,    KC_D,    KC_F,    KC_G,                      KC_H,    KC_J,    KC_K,    KC_L,    BR_CCED, RSFT_T(BR_TILD),
+  KC_LSFT,  KC_A,   KC_S,    KC_D,    KC_F,    KC_G,                      KC_H,    KC_J,    KC_K,    KC_L,    TD(TD_BR_CCED_CIRC), RSFT_T(BR_TILD),
   LCTL_T(KC_TAB),  KC_Z,   KC_X,    KC_C,    KC_V,    KC_B, KC_MUTE,     XXXXXXX, KC_N,    KC_M, KC_COMM,  KC_DOT, BR_SCLN,  BR_SLSH,
                      KC_LGUI, KC_LALT, KC_LCTL, TL_LOWR, KC_ENT,  KC_SPC,  TL_UPPR, RCTL_T(KC_DEL), RALT_T(KC_BSPC), KC_RGUI
 ),
@@ -180,6 +181,21 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                    _______, _______, _______, _______, _______,     _______, _______, _______, _______, _______
   )
 };
+
+
+void td_br_cced_circ_finished(tap_dance_state_t *state, void *user_data) {
+    if (state->count == 1) {
+        bool shifted = (get_mods() & MOD_MASK_SHIFT);
+        if (shifted) {
+            tap_code16(S(BR_CCED));
+        } else {
+            tap_code(BR_CCED);
+        }
+    } else if (state->count == 2) {
+        // Double tap: envia ^ (circunflexo do ABNT2)
+        tap_code16(BR_CIRC);
+    }
+}
 
 void td_scln_circ_finished(tap_dance_state_t *state, void *user_data) {
     if (state->count == 1) {
@@ -375,7 +391,12 @@ tap_dance_action_t tap_dance_actions[] = {
         NULL
     ),
     [TD_BR_LBRC]   = ACTION_TAP_DANCE_DOUBLE(BR_LBRC, BR_LPRN),
-    [TD_BR_RBRC]   = ACTION_TAP_DANCE_DOUBLE(BR_RBRC, BR_RPRN),    
+    [TD_BR_RBRC]   = ACTION_TAP_DANCE_DOUBLE(BR_RBRC, BR_RPRN),
+    [TD_BR_CCED_CIRC] = ACTION_TAP_DANCE_FN_ADVANCED(
+        NULL,
+        td_br_cced_circ_finished,
+        NULL
+    ),    
 };
 
 
