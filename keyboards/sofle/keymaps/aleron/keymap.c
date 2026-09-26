@@ -378,6 +378,8 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_BR_RBRC]   = ACTION_TAP_DANCE_DOUBLE(BR_RBRC, BR_RPRN),    
 };
 
+
+
 // #ifdef TAPPING_TERM_PER_KEY
 // uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
 //     switch (keycode) {
