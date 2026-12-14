@@ -30,19 +30,66 @@ static void render_logo(void) {
 
 oled_rotation_t oled_init_kb(oled_rotation_t rotation) {
     if (is_keyboard_master()) {
-        return OLED_ROTATION_180;
+        return OLED_ROTATION_270;
     }
     return rotation;
+}
+
+void print_status_narrow(void) {
+    oled_write_P(PSTR("\n\n"), false);
+    oled_write_ln_P(PSTR("Sofle"), false);
+    if (get_highest_layer(layer_state) >= 2) {
+        // Alguma camada temporária está ativa
+        oled_write_ln_P(PSTR("Mod"), false);
+    } else {
+        // Nenhuma camada temporária ativa: mostra a base
+        switch (get_highest_layer(default_layer_state)) {
+            case 0:
+                oled_write_ln_P(PSTR("Qwrt"), false);
+                break;
+            case 1:
+                oled_write_ln_P(PSTR("Abnt"), false);
+                break;
+            default:
+                oled_write_ln_P(PSTR("----"), false);
+                break;
+        }
+    }
+    oled_write_P(PSTR("\n\n"), false);
+    oled_write_ln_P(PSTR("LAYER"), false);
+    switch (get_highest_layer(layer_state)) {
+        case 0:
+        case 1:
+            oled_write_P(PSTR("Base\n"), false);
+            break;
+        case 2:
+            oled_write_P(PSTR("Lower"), false);
+            break;
+        case 3:
+            oled_write_P(PSTR("Raise"), false);
+            break;
+        case 4:
+            oled_write_P(PSTR("Adjst"), false);
+            break;
+        default:
+            oled_write_ln_P(PSTR("Undef"), false);
+    }
+    oled_write_P(PSTR("\n\n"), false);
+    led_t led_usb_state = host_keyboard_led_state();
+    oled_write_ln_P(PSTR("CPSLK"), led_usb_state.caps_lock);
+    oled_write_ln_P(PSTR("Aler0"), false);    
 }
 
 bool oled_task_kb(void) {
     if (!oled_task_user()) {
         return false;
     }
-
-    render_logo();
-
-    return false;
+    if (is_keyboard_master()) {
+        print_status_narrow();
+    } else {
+        render_logo();
+    }
+    return true;
 }
 
 #endif
